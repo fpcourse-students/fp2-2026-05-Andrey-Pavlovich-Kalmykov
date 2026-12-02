@@ -17,6 +17,8 @@ data LaExpr
   | LaVar LaName
   | LaBinOp LaBinOp LaExpr LaExpr
   | LaIf LaExpr LaExpr LaExpr
+  | LaLambda LaName LaExpr
+  | LaApp LaExpr LaExpr
 
 deriving stock instance Eq LaBinOp
 deriving stock instance Generic LaBinOp

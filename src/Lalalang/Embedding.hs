@@ -62,10 +62,10 @@ infix 2 .:=
 
 infixl 9 @
 (@) :: LaExpr -> LaExpr -> LaExpr
-(@) = todo "(@)"
+(@) = LaApp
 
 lam :: LaName -> LaExpr -> LaExpr
-lam = todo "lam"
+lam = LaLambda
 
 if_ :: LaExpr -> LaExpr -> LaExpr -> LaExpr
 if_ = LaIf

@@ -28,11 +28,15 @@ import MetaUtils
 class Expr target where
   c :: Int -> target
   (.+) :: target -> target -> target
+  (.-) :: target -> target -> target
   (.*) :: target -> target -> target
   (.<) :: target -> target -> target
+  (./) :: target -> target -> target
 
 infixl 6 .+
+infixl 6 .-
 infixl 7 .*
+infixl 7 ./
 infix 4 .<
 
 -- Пример программы в новом языке.
@@ -43,7 +47,9 @@ expr1 = c 3 .* c 2 .+ c 42
 instance Expr Int where
   c = id
   (.+) = (+)
+  (.-) = (-)
   (.*) = (*)
+  (./) = div
   x .< y = if x < y then 1 else 0
 
 -- Чтобы вычислить программу, нужно просто сообщить целевой тип, а дальше механизм подстановки
@@ -60,7 +66,7 @@ instance Expr Int where
 -- Например, displacement 50 30 2 :: Int даёт (2500 - 900) / 4 = 400.
 
 displacement :: Expr target => Int -> Int -> Int -> target
-displacement = todo "displacement"
+displacement v v0 a = (c v .* c v .- c v0 .* c v0) ./ (c 2 .* c a)
 
 
 -- Продолжение 1.2. Печать
@@ -68,4 +74,10 @@ displacement = todo "displacement"
 -- Печатайте каждую бинарную операцию в скобках с пробелом по обе стороны оператора: ((5 + 2) * 3).
 -- GHCi> displacement 3 1 2 :: String
 
-todoImpl ''Expr ''String
+instance Expr String where
+  c = show
+  l .+ r = "(" <> l <> " + " <> r <> ")"
+  l .- r = "(" <> l <> " - " <> r <> ")"
+  l .* r = "(" <> l <> " * " <> r <> ")"
+  l ./ r = "(" <> l <> " / " <> r <> ")"
+  l .< r = "(" <> l <> " < " <> r <> ")"
