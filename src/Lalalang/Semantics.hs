@@ -15,12 +15,14 @@ import MetaUtils
 data LaValue
   = LaUnitValue
   | LaNum !Int
+  | LaLambdaValue LaEnv LaName LaExpr
   deriving Eq
 
 instance Show LaValue where
   show = \case
     LaUnitValue -> "unit"
     LaNum value -> show value
+    LaLambdaValue _ name body -> "\\ " <> name ++ " . " <> show body
 
 -- | Состояние программы - это просто словарь из имён переменных в их значения.
 -- Ознакомьтесь с интерфейсом Data.Map с помощью Hoogle.
@@ -62,6 +64,18 @@ evalLaExpr expr = case expr of
   LaIf c t e -> do
     n <- evalLaExpr c
     evalLaExpr $ if unpackNum n /= 0 then t else e
+  LaLambda name expr' -> get >>= \env -> return $ LaLambdaValue env name expr'
+  LaApp func arg -> do
+    func' <- evalLaExpr func
+    case func' of
+      LaLambdaValue closureEnv name body -> do
+        arg' <- evalLaExpr arg
+        callEnv <- get
+        put (Map.insert name arg' closureEnv)
+        res <- evalLaExpr body
+        put callEnv
+        return res
+      e -> error $ "ERROR: expected lambda, got'" <> show e <> "'"
 
 -- | Интерпретатор бинарных операций.
 evalLaBinOp :: LaBinOp -> LaValue -> LaValue -> LaValue
